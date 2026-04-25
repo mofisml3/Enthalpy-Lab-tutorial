@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تجربة الإنثالبي - مقارنة التفاعل الماص والباعث</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fafbfc;
+    --bg-soft: #f1f4f8;
+    --ink: #0f1729;
+    --ink-soft: #475569;
+    --line: #e2e8f0;
+    --endo: #3b82f6;        /* ماص - أزرق */
+    --endo-soft: #dbeafe;
+    --endo-deep: #1e40af;
+    --exo: #ef4444;          /* باعث - أحمر */
+    --exo-soft: #fee2e2;
+    --exo-deep: #b91c1c;
+    --accent: #059669;       /* أخضر للتأكيد */
+    --accent-soft: #d1fae5;
+    --warn: #d97706;
+    --shadow-sm: 0 1px 2px rgba(15,23,41,0.06);
+    --shadow-md: 0 4px 14px rgba(15,23,41,0.08);
+    --shadow-lg: 0 12px 40px rgba(15,23,41,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+  .mono { font-family: 'JetBrains Mono', monospace; direction: ltr; display: inline-block; }
+
+  /* ===== HEADER ===== */
+  .top-bar {
+    background: white;
+    border-bottom: 1px solid var(--line);
+    padding: 14px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  .school-tag { color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
+  .progress-dots { display: flex; gap: 8px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); transition: 0.3s; }
+  .dot.active { background: var(--accent); transform: scale(1.3); }
+  .dot.done { background: var(--accent); opacity: 0.4; }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  /* ===== INTRO ===== */
+  .intro {
+    background: linear-gradient(135deg, white 0%, #f8fafc 100%);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .intro::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+    opacity: 0.6;
+  }
+  .lab-pill {
+    display: inline-block;
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  h1.title {
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    color: var(--ink);
+    position: relative;
+  }
+  h1.title span { color: var(--accent); }
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 17px;
+    max-width: 720px;
+    position: relative;
+  }
+
+  /* ===== METAPHOR CARD ===== */
+  .metaphor {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .meta-card {
+    background: white;
+    border-radius: 18px;
+    padding: 22px 24px;
+    border: 1.5px solid var(--line);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    transition: 0.3s;
+  }
+  .meta-card.endo { border-color: var(--endo); background: linear-gradient(135deg, white, var(--endo-soft)); }
+  .meta-card.exo { border-color: var(--exo); background: linear-gradient(135deg, white, var(--exo-soft)); }
+  .meta-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: grid; place-items: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .meta-card.endo .meta-icon { background: var(--endo); color: white; }
+  .meta-card.exo .meta-icon { background: var(--exo); color: white; }
+  .meta-text h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+  .meta-text p { font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+
+  /* ===== EXPERIMENT STAGE ===== */
+  .stage {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 20px;
+  }
+  .stage-title { font-size: 22px; font-weight: 700; }
+  .stage-title small { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 400; margin-top: 4px; }
+  .reset-btn {
+    background: var(--bg-soft);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex; gap: 6px; align-items: center;
+  }
+  .reset-btn:hover { background: var(--line); color: var(--ink); }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } .metaphor { grid-template-columns: 1fr; } }
+
+  .beaker-station {
+    background: var(--bg-soft);
+    border-radius: 18px;
+    padding: 24px 20px;
+    position: relative;
+    border: 2px solid transparent;
+    transition: all 0.4s;
+  }
+  .beaker-station.endo { border-color: rgba(59,130,246,0.2); }
+  .beaker-station.exo { border-color: rgba(239,68,68,0.2); }
+  .beaker-station.active.endo { border-color: var(--endo); background: linear-gradient(180deg, var(--endo-soft) 0%, var(--bg-soft) 60%); }
+  .beaker-station.active.exo { border-color: var(--exo); background: linear-gradient(180deg, var(--exo-soft) 0%, var(--bg-soft) 60%); }
+
+  .station-label {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .station-label .badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .station-label.endo .badge { background: var(--endo); color: white; }
+  .station-label.exo .badge { background: var(--exo); color: white; }
+  .station-label h4 { font-size: 18px; font-weight: 700; margin-top: 6px; }
+  .station-label .formula { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+
+  /* ===== STAGE LAYOUT ===== */
+  .stage-area {
+    display: grid;
+    grid-template-columns: 70px 1fr 70px;
+    gap: 8px;
+    align-items: end;
+    height: 320px;
+    margin: 16px 0;
+    position: relative;
+  }
+
+  /* Thermometer */
+  .thermometer {
+    position: relative;
+    width: 36px;
+    height: 280px;
+    margin: 0 auto;
+    align-self: end;
+  }
+  .therm-tube {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    top: 0;
+    width: 16px; height: 240px;
+    background: white;
+    border: 2px solid var(--ink);
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+  }
+  .therm-fill {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: var(--exo);
+    transition: height 1.6s cubic-bezier(0.4,0,0.2,1), background-color 1.6s;
+    height: 50%;
+  }
+  .therm-bulb {
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 32px; height: 32px;
+    background: var(--exo);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    transition: background-color 1.6s;
+  }
+  .therm-marks {
+    position: absolute;
+    right: -28px;
+    top: 8px;
+    height: 232px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--ink-soft);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .therm-marks span::before {
+    content: '—';
+    margin-left: 2px;
+  }
+  .temp-readout {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Beaker */
+  .beaker-wrap { position: relative; height: 280px; display: flex; align-items: end; justify-content: center; }
+  .beaker {
+    position: relative;
+    width: 180px;
+    height: 220px;
+    border: 3px solid var(--ink);
+    border-top: none;
+    border-radius: 0 0 18px 18px;
+    background: rgba(255,255,255,0.6);
+    overflow: hidden;
+  }
+  .beaker::before {
+    content: '';
+    position: absolute;
+    top: -3px; left: -16px; right: -16px;
+    height: 3px;
+    background: var(--ink);
+    border-radius: 2px;
+  }
+  .beaker::after {
+    content: '';
+    position: absolute;
+    top: -3px; left: -22px;
+    width: 14px; height: 14px;
+    border-top: 3px solid var(--ink);
+    border-right: 3px solid var(--ink);
+    border-radius: 0 8px 0 0;
+    transform: rotate(45deg) translateY(-3px);
+  }
+  .liquid {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 70%;
+    transition: background 1.4s, height 1.2s;
+    overflow: hidden;
+  }
+  .endo .liquid { background: linear-gradient(180deg, rgba(147,197,253,0.7), rgba(59,130,246,0.5)); }
+  .exo .liquid { background: linear-gradient(180deg, rgba(252,165,165,0.7), rgba(239,68,68,0.5)); }
+  .station-station-active .liquid { /* placeholder */ }
+
+  .liquid::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 0; right: 0;
+    height: 16px;
+    background: inherit;
+    border-radius: 50%;
+    opacity: 0.7;
+    animation: wave 3s ease-in-out infinite;
+  }
+  @keyframes wave {
+    0%,100% { transform: translateX(-2px) scaleY(1); }
+    50% { transform: translateX(2px) scaleY(1.1); }
+  }
+
+  /* Molecules */
+  .molecule {
+    position: absolute;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .endo .molecule { background: radial-gradient(circle at 30% 30%, #60a5fa, #1e40af); box-shadow: 0 0 8px rgba(59,130,246,0.6); }
+  .exo .molecule { background: radial-gradient(circle at 30% 30%, #fca5a5, #991b1b); box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+
+  /* Energy Arrows around beaker */
+  .arrows-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .arrow {
+    position: absolute;
+    font-size: 24px;
+    font-weight: 900;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .arrows-layer.active .arrow { opacity: 1; }
+  .arrow.heat-label {
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .endo .heat-label { background: var(--endo); }
+  .exo .heat-label { background: var(--exo); }
+
+  /* arrows entering (endo) - inward */
+  .endo .arrow.energy { color: var(--endo); }
+  .exo .arrow.energy { color: var(--exo); }
+
+  .arrow.energy { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse {
+    0%,100% { transform: scale(1) translate(0,0); }
+    50% { transform: scale(1.2) translate(0,0); }
+  }
+
+  /* Heat icon container left side */
+  .heat-icon {
+    align-self: end;
+    height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+  }
+  .heat-icon .source {
+    width: 50px; height: 50px;
+    border-radius: 12px;
+    background: white;
+    border: 2px solid var(--line);
+    display: grid; place-items: center;
+    font-size: 24px;
+    transition: all 0.4s;
+  }
+  .heat-icon.surroundings-cold .source { background: #dbeafe; border-color: var(--endo); }
+  .heat-icon.surroundings-hot .source { background: #fef2c7; border-color: var(--warn); }
+  .heat-icon .label {
+    font-size: 10px;
+    color: var(--ink-soft);
+    text-align: center;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  /* ===== CONTROLS ===== */
+  .controls {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .btn {
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-endo { background: var(--endo); color: white; box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
+  .btn-endo:hover:not(:disabled) { background: var(--endo-deep); transform: translateY(-1px); }
+  .btn-exo { background: var(--exo); color: white; box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+  .btn-exo:hover:not(:disabled) { background: var(--exo-deep); transform: translateY(-1px); }
+
+  /* Status box */
+  .status-box {
+    margin-top: 16px;
+    background: white;
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    min-height: 80px;
+  }
+  .status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 13px;
+  }
+  .status-row + .status-row { border-top: 1px dashed var(--line); }
+  .status-label { color: var(--ink-soft); }
+  .status-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; direction: ltr; }
+  .status-val.endo-c { color: var(--endo-deep); }
+  .status-val.exo-c { color: var(--exo-deep); }
+
+  /* ===== ENERGY DIAGRAM ===== */
+  .energy-section {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .section-h {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-h::before {
+    content: '';
+    width: 6px; height: 22px;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+  .section-sub { color: var(--ink-soft); font-size: 14px; margin-bottom: 24px; padding-right: 16px; }
+  .diagrams { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .diagrams { grid-template-columns: 1fr; } }
+
+  .diagram {
+    background: var(--bg-soft);
+    border-radius: 16px;
+    padding: 20px;
+    position: relative;
+  }
+  .diagram svg { width: 100%; height: auto; }
+  .diagram-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .diagram-title.endo-c { color: var(--endo-deep); }
+  .diagram-title.exo-c { color: var(--exo-deep); }
+
+  /* ===== QUIZ ===== */
+  .quiz-section {
+    background: linear-gradient(135deg, #fefce8 0%, #fff 100%);
+    border: 1.5px solid #fde68a;
+    border-radius: 24px;
+    padding: 32px;
+    margin-bottom: 32px;
+  }
+  .quiz-section .section-h::before { background: var(--warn); }
+  .quiz-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 14px;
+    transition: 0.3s;
+  }
+  .quiz-card.answered.correct { border-color: var(--accent); background: var(--accent-soft); }
+  .quiz-card.answered.wrong { border-color: var(--exo); background: var(--exo-soft); }
+  .q-num {
+    display: inline-block;
+    background: var(--ink);
+    color: white;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 28px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-left: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .q-text { font-size: 15px; font-weight: 600; margin-bottom: 12px; line-height: 1.6; }
+  .q-options { display: flex; flex-direction: column; gap: 8px; }
+  .q-opt {
+    background: var(--bg-soft);
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    padding: 10px 14px;
+    text-align: right;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    transition: 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .q-opt:hover:not(:disabled) { background: white; border-color: var(--line); transform: translateX(-2px); }
+  .q-opt.correct { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .q-opt.wrong { background: var(--exo-soft); border-color: var(--exo); color: var(--exo-deep); }
+  .q-opt:disabled { cursor: default; }
+  .q-feedback {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+  .q-feedback.show { display: block; }
+  .q-feedback.correct { background: var(--accent-soft); color: #064e3b; border-right: 3px solid var(--accent); }
+  .q-feedback.wrong { background: var(--exo-soft); color: var(--exo-deep); border-right: 3px solid var(--exo); }
+
+  /* ===== COMPARISON TABLE ===== */
+  .compare-table {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: var(--shadow-md);
+  }
+  .ct-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .ct-grid > div {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+  }
+  .ct-grid > div:nth-last-child(-n+3) { border-bottom: none; }
+  .ct-head { background: var(--ink); color: white; font-weight: 700; }
+  .ct-head.endo { background: var(--endo); }
+  .ct-head.exo { background: var(--exo); }
+  .ct-row-h { background: var(--bg-soft); font-weight: 700; }
+  .ct-grid > div:not(.ct-head):not(.ct-row-h) { background: white; }
+
+  /* ===== SUMMARY ===== */
+  .summary-banner {
+    margin-top: 28px;
+    background: linear-gradient(135deg, #064e3b, #059669);
+    color: white;
+    border-radius: 18px;
+    padding: 24px 28px;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .summary-banner .icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.15);
+    display: grid; place-items: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .summary-banner h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .summary-banner p { font-size: 14px; opacity: 0.92; }
+
+  /* Floating notification when reaction completes */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: var(--ink);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-lg);
+    transition: transform 0.4s cubic-bezier(0.4,0,0.2,1);
+    z-index: 200;
+    max-width: 400px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Steam/cold particles */
+  .vapor {
+    position: absolute;
+    bottom: 218px;
+    left: 50%;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    @page {
+      size: A4;
+      margin: 1cm;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      background: white !important;
+    }
+    .top-bar {
+      position: static !important;
+      backdrop-filter: none !important;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .container {
+      max-width: 100% !important;
+      padding: 12px 8px !important;
+    }
+    .toast { display: none !important; }
+    .reset-btn, .controls { display: none !important; }
+    .btn { display: none !important; }
+    .progress-dots { display: none !important; }
+
+    /* No animation in print */
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .liquid::before { animation: none !important; }
+
+    /* Force "active" look so the print shows the completed simulation */
+    .beaker-station.endo {
+      border-color: var(--endo) !important;
+      background: linear-gradient(180deg, var(--endo-soft) 0%, var(--bg-soft) 60%) !important;
+    }
+    .beaker-station.exo {
+      border-color: var(--exo) !important;
+      background: linear-gradient(180deg, var(--exo-soft) 0%, var(--bg-soft) 60%) !important;
+    }
+    /* Section spacing tighter for print */
+    .stage, .energy-section, .quiz-section, .compare-table, .intro {
+      box-shadow: none !important;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-bottom: 18px !important;
+      padding: 20px 22px !important;
+    }
+    .intro { page-break-after: avoid; break-after: avoid; }
+    .metaphor { page-break-inside: avoid; break-inside: avoid; margin-bottom: 18px !important; }
+
+    .stage { page-break-before: auto; }
+    .energy-section { page-break-before: page; break-before: page; }
+    .quiz-section { page-break-before: page; break-before: page; }
+    .compare-table { page-break-before: page; break-before: page; }
+
+    /* Show all quiz feedbacks (correct answers) for student review */
+    .q-feedback { display: block !important; background: var(--accent-soft) !important; color: #064e3b !important; border-right: 3px solid var(--accent) !important; }
+    .q-opt { background: var(--bg-soft) !important; }
+    .q-opt.correct-print { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--accent) !important; font-weight: 700 !important; }
+
+    /* Header sticky off */
+    h1.title { font-size: 28px !important; }
+    .stage-area { height: 280px !important; }
+    .beaker { width: 150px !important; height: 200px !important; }
+    .therm-tube { height: 200px !important; }
+    .therm-marks { height: 196px !important; }
+
+    /* Avoid clipping at page break */
+    .lab-grid { page-break-inside: avoid; break-inside: avoid; }
+    .diagrams { page-break-inside: avoid; break-inside: avoid; }
+    .ct-grid { page-break-inside: avoid; break-inside: avoid; }
+    .summary-banner { page-break-inside: avoid; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="school-tag">المدرسة الإلكترونية · مختبر الكيمياء</div>
+  <div class="progress-dots">
+    <div class="dot active"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+    <div class="dot"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- INTRO -->
+  <div class="intro">
+    <span class="lab-pill">تجربة تفاعلية · ΔH</span>
+    <h1 class="title">التغير في الإنثالبي <span>(ΔH)</span></h1>
+    <p class="subtitle">
+      هل التفاعل <strong>يأكل</strong> الحرارة من المحيط أم <strong>يعطيها</strong>؟ في هذه التجربة ستضع يدك (افتراضياً) على كأسين مختلفين، وتلاحظ الفرق بنفسك. اضغط على الأزرار، راقب ميزان الحرارة، وافهم الفرق بين <em>التفاعل الماص</em> و<em>التفاعل الباعث</em> للحرارة.
+    </p>
+  </div>
+
+  <!-- METAPHOR -->
+  <div class="metaphor">
+    <div class="meta-card endo">
+      <div class="meta-icon">❄</div>
+      <div class="meta-text">
+        <h3>الكأس "الجائع" — Endothermic</h3>
+        <p>يسحب الطاقة من المحيط ليتفاعل، فتشعر يدك بأن الكأس <strong>بارد</strong>. الحرارة دخلت إلى النظام.</p>
+      </div>
+    </div>
+    <div class="meta-card exo">
+      <div class="meta-icon">🔥</div>
+      <div class="meta-text">
+        <h3>الكأس "الكريم" — Exothermic</h3>
+        <p>يطرد الطاقة إلى المحيط أثناء التفاعل، فتشعر يدك بأن الكأس <strong>ساخن</strong>. الحرارة خرجت من النظام.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EXPERIMENT STAGE -->
+  <div class="stage">
+    <div class="stage-header">
+      <div class="stage-title">
+        المختبر الافتراضي · مقارنة جنباً إلى جنب
+        <small>اضغط زر "ابدأ التفاعل" تحت كل كأس وراقب التغير في درجة الحرارة وحركة الجزيئات</small>
+      </div>
+      <button class="reset-btn" onclick="resetAll()">↺ إعادة التهيئة</button>
+    </div>
+
+    <div class="lab-grid">
+
+      <!-- ENDOTHERMIC STATION -->
+      <div class="beaker-station endo" id="station-endo">
+        <div class="station-label endo">
+          <span class="badge">ENDOTHERMIC · ΔH &gt; 0</span>
+          <h4>ذوبان كلوريد الأمونيوم</h4>
+          <div class="formula mono">NH₄Cl(s) + H₂O(l) → NH₄⁺(aq) + Cl⁻(aq)</div>
+        </div>
+
+        <div class="stage-area">
+          <!-- Heat source on left -->
+          <div class="heat-icon" id="heat-endo">
+            <div class="source">🌡️</div>
+            <div class="label">المحيط<br/>Surroundings</div>
+          </div>
+
+          <!-- Beaker -->
+          <div class="beaker-wrap">
+            <div class="beaker endo" id="beaker-endo">
+              <div class="liquid"></div>
+              <div class="arrows-layer" id="arrows-endo">
+                <div class="arrow heat-label">HEAT IN ←</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thermometer -->
+          <div class="thermometer">
+            <div class="temp-readout" id="temp-endo">25°C</div>
+            <div class="therm-tube">
+              <div class="therm-fill" id="fill-endo" style="height:50%; background: var(--exo);"></div>
+            </div>
+            <div class="therm-bulb" id="bulb-endo" style="background: var(--exo);"></div>
+            <div class="therm-marks">
+              <span>40°</span>
+              <span>30°</span>
+              <span>20°</span>
+              <span>10°</span>
+              <span>0°</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-endo" onclick="runEndo()" id="btn-endo">
+            ▶ ابدأ التفاعل الماص
+          </button>
+        </div>
+
+        <div class="status-box">
+          <div class="status-row">
+            <span class="status-label">درجة الحرارة الابتدائية</span>
+            <span class="status-val mono">25.0 °C</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">درجة الحرارة النهائية</span>
+            <span class="status-val mono endo-c" id="final-endo">— °C</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">قيمة ΔH</span>
+            <span class="status-val mono endo-c" id="dh-endo">— kJ/mol</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXOTHERMIC STATION -->
+      <div class="beaker-station exo" id="station-exo">
+        <div class="station-label exo">
+          <span class="badge">EXOTHERMIC · ΔH &lt; 0</span>
+          <h4>إذابة هيدروكسيد الصوديوم</h4>
+          <div class="formula mono">NaOH(s) + H₂O(l) → Na⁺(aq) + OH⁻(aq)</div>
+        </div>
+
+        <div class="stage-area">
+          <!-- Heat source on left -->
+          <div class="heat-icon" id="heat-exo">
+            <div class="source">🌡️</div>
+            <div class="label">المحيط<br/>Surroundings</div>
+          </div>
+
+          <div class="beaker-wrap">
+            <div class="beaker exo" id="beaker-exo">
+              <div class="liquid"></div>
+              <div class="arrows-layer" id="arrows-exo">
+                <div class="arrow heat-label">HEAT OUT →</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="thermometer">
+            <div class="temp-readout" id="temp-exo">25°C</div>
+            <div class="therm-tube">
+              <div class="therm-fill" id="fill-exo" style="height:50%; background: var(--exo);"></div>
+            </div>
+            <div class="therm-bulb" id="bulb-exo" style="background: var(--exo);"></div>
+            <div class="therm-marks">
+              <span>60°</span>
+              <span>45°</span>
+              <span>30°</span>
+              <span>15°</span>
+              <span>0°</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button class="btn btn-exo" onclick="runExo()" id="btn-exo">
+            ▶ ابدأ التفاعل الباعث
+          </button>
+        </div>
+
+        <div class="status-box">
+          <div class="status-row">
+            <span class="status-label">درجة الحرارة الابتدائية</span>
+            <span class="status-val mono">25.0 °C</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">درجة الحرارة النهائية</span>
+            <span class="status-val mono exo-c" id="final-exo">— °C</span>
+          </div>
+          <div class="status-row">
+            <span class="status-label">قيمة ΔH</span>
+            <span class="status-val mono exo-c" id="dh-exo">— kJ/mol</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ENERGY DIAGRAMS -->
+  <div class="energy-section">
+    <div class="section-h">مخططات الطاقة · Energy Diagrams</div>
+    <div class="section-sub">
+      الإنثالبي = الطاقة المخزنة. المخطط يوضح أين تستقر الطاقة قبل التفاعل (المتفاعلات) وبعده (النواتج).
+      <span class="mono">ΔH = H<sub>products</sub> − H<sub>reactants</sub></span>
+    </div>
+
+    <div class="diagrams">
+      <div class="diagram">
+        <div class="diagram-title endo-c">تفاعل ماص — النواتج أعلى طاقة</div>
+        <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- axes -->
+          <line x1="40" y1="20" x2="40" y2="190" stroke="#0f1729" stroke-width="2"/>
+          <line x1="40" y1="190" x2="340" y2="190" stroke="#0f1729" stroke-width="2"/>
+          <text x="20" y="100" font-size="11" font-family="JetBrains Mono" transform="rotate(-90 20 100)">Energy (H)</text>
+          <text x="170" y="210" font-size="11" font-family="JetBrains Mono">Reaction Progress →</text>
+
+          <!-- reactants level (low) -->
+          <line x1="60" y1="155" x2="140" y2="155" stroke="#3b82f6" stroke-width="3"/>
+          <text x="62" y="148" font-size="10" font-family="Cairo" font-weight="700" fill="#1e40af">المتفاعلات</text>
+
+          <!-- products level (high) -->
+          <line x1="240" y1="60" x2="320" y2="60" stroke="#3b82f6" stroke-width="3"/>
+          <text x="242" y="52" font-size="10" font-family="Cairo" font-weight="700" fill="#1e40af">النواتج</text>
+
+          <!-- curve -->
+          <path d="M 140 155 Q 190 30 240 60" fill="none" stroke="#3b82f6" stroke-width="2" stroke-dasharray="3 3"/>
+
+          <!-- ΔH arrow -->
+          <line x1="290" y1="155" x2="290" y2="65" stroke="#059669" stroke-width="2" marker-end="url(#arrU)"/>
+          <line x1="285" y1="155" x2="295" y2="155" stroke="#059669" stroke-width="2"/>
+          <text x="296" y="115" font-size="12" font-family="JetBrains Mono" font-weight="700" fill="#059669">+ΔH</text>
+
+          <defs>
+            <marker id="arrU" viewBox="0 0 10 10" refX="5" refY="2" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 8 L 5 0 L 10 8 z" fill="#059669"/>
+            </marker>
+          </defs>
+        </svg>
+        <p style="font-size:12px; color:var(--ink-soft); text-align:center; margin-top:6px;">
+          الطاقة دخلت إلى النظام → ΔH موجبة
+        </p>
+      </div>
+
+      <div class="diagram">
+        <div class="diagram-title exo-c">تفاعل باعث — النواتج أقل طاقة</div>
+        <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg">
+          <line x1="40" y1="20" x2="40" y2="190" stroke="#0f1729" stroke-width="2"/>
+          <line x1="40" y1="190" x2="340" y2="190" stroke="#0f1729" stroke-width="2"/>
+          <text x="20" y="100" font-size="11" font-family="JetBrains Mono" transform="rotate(-90 20 100)">Energy (H)</text>
+          <text x="170" y="210" font-size="11" font-family="JetBrains Mono">Reaction Progress →</text>
+
+          <!-- reactants high -->
+          <line x1="60" y1="60" x2="140" y2="60" stroke="#ef4444" stroke-width="3"/>
+          <text x="62" y="52" font-size="10" font-family="Cairo" font-weight="700" fill="#b91c1c">المتفاعلات</text>
+
+          <!-- products low -->
+          <line x1="240" y1="155" x2="320" y2="155" stroke="#ef4444" stroke-width="3"/>
+          <text x="242" y="148" font-size="10" font-family="Cairo" font-weight="700" fill="#b91c1c">النواتج</text>
+
+          <!-- curve hump -->
+          <path d="M 140 60 Q 190 20 240 155" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="3 3"/>
+
+          <!-- ΔH arrow down -->
+          <line x1="290" y1="65" x2="290" y2="155" stroke="#059669" stroke-width="2" marker-end="url(#arrD)"/>
+          <line x1="285" y1="65" x2="295" y2="65" stroke="#059669" stroke-width="2"/>
+          <text x="296" y="115" font-size="12" font-family="JetBrains Mono" font-weight="700" fill="#059669">−ΔH</text>
+
+          <defs>
+            <marker id="arrD" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 2 L 5 10 L 10 2 z" fill="#059669"/>
+            </marker>
+          </defs>
+        </svg>
+        <p style="font-size:12px; color:var(--ink-soft); text-align:center; margin-top:6px;">
+          الطاقة خرجت من النظام → ΔH سالبة
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="quiz-section">
+    <div class="section-h">تحقق من فهمك · Check Your Understanding</div>
+    <div class="section-sub">3 أسئلة سريعة. لا تقلق من الخطأ — كل سؤال فيه شرح يساعدك تفهم.</div>
+
+    <div class="quiz-card" data-q="1">
+      <div class="q-text"><span class="q-num">1</span> عند ذوبان NH₄Cl في الماء، شعرت يد الطالب بأن الكأس أصبح بارداً. ما تفسير ذلك؟</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="answer(this,1,false)">التفاعل أطلق طاقة إلى يد الطالب</button>
+        <button class="q-opt" onclick="answer(this,1,true)">التفاعل امتص الطاقة من المحيط (يد الطالب) فبردت</button>
+        <button class="q-opt" onclick="answer(this,1,false)">الماء البارد سحب طاقة من NH₄Cl</button>
+      </div>
+      <div class="q-feedback"></div>
+    </div>
+
+    <div class="quiz-card" data-q="2">
+      <div class="q-text"><span class="q-num">2</span> إذا كانت قيمة ΔH = −58 kJ/mol لتفاعل ما، فهذا يعني:</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="answer(this,2,false)">تفاعل ماص للحرارة (Endothermic)</button>
+        <button class="q-opt" onclick="answer(this,2,true)">تفاعل باعث للحرارة (Exothermic) — النواتج أقل طاقة من المتفاعلات</button>
+        <button class="q-opt" onclick="answer(this,2,false)">التفاعل لا يحدث لأن القيمة سالبة</button>
+      </div>
+      <div class="q-feedback"></div>
+    </div>
+
+    <div class="quiz-card" data-q="3">
+      <div class="q-text"><span class="q-num">3</span> في مخطط الطاقة، إذا كان مستوى المتفاعلات أعلى من النواتج، فإن:</div>
+      <div class="q-options">
+        <button class="q-opt" onclick="answer(this,3,false)">ΔH موجبة والتفاعل ماص</button>
+        <button class="q-opt" onclick="answer(this,3,true)">ΔH سالبة والتفاعل باعث للحرارة</button>
+        <button class="q-opt" onclick="answer(this,3,false)">الطاقة محفوظة بدون تغيير ΔH = 0</button>
+      </div>
+      <div class="q-feedback"></div>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="compare-table">
+    <div class="section-h">جدول المقارنة الشامل</div>
+    <div class="section-sub">لخص ما تعلمته في صف واحد</div>
+
+    <div class="ct-grid">
+      <div class="ct-head">وجه المقارنة</div>
+      <div class="ct-head endo">التفاعل الماص</div>
+      <div class="ct-head exo">التفاعل الباعث</div>
+
+      <div class="ct-row-h">اتجاه الحرارة</div>
+      <div>الحرارة <strong>تدخل</strong> النظام من المحيط</div>
+      <div>الحرارة <strong>تخرج</strong> من النظام إلى المحيط</div>
+
+      <div class="ct-row-h">إشارة ΔH</div>
+      <div><span class="mono">ΔH &gt; 0  (موجبة +)</span></div>
+      <div><span class="mono">ΔH &lt; 0  (سالبة −)</span></div>
+
+      <div class="ct-row-h">طاقة المتفاعلات والنواتج</div>
+      <div>النواتج طاقتها <strong>أعلى</strong> من المتفاعلات</div>
+      <div>النواتج طاقتها <strong>أقل</strong> من المتفاعلات</div>
+
+      <div class="ct-row-h">الإحساس على الكأس</div>
+      <div>الكأس يصبح <strong>بارداً</strong> ❄</div>
+      <div>الكأس يصبح <strong>ساخناً</strong> 🔥</div>
+
+      <div class="ct-row-h">مثال من الواقع</div>
+      <div>الكمادات الباردة الفورية · ذوبان NH₄NO₃</div>
+      <div>الكمادات الساخنة · احتراق الوقود · NaOH في الماء</div>
+    </div>
+
+    <div class="summary-banner">
+      <div class="icon">💡</div>
+      <div>
+        <h3>القاعدة الذهبية</h3>
+        <p>إذا حسيت الكأس <strong>بارد</strong> → التفاعل أكل الحرارة (ماص، ΔH موجبة). إذا حسيته <strong>ساخن</strong> → التفاعل أعطى الحرارة (باعث، ΔH سالبة). يدك هي المختبر!</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============= STATE =============
+  const state = {
+    endoRunning: false,
+    exoRunning: false,
+    endoDone: false,
+    exoDone: false,
+    answers: {}
+  };
+
+  // ============= TOAST =============
+  function showToast(msg, dur = 3000) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._t);
+    t._t = setTimeout(() => t.classList.remove('show'), dur);
+  }
+
+  // ============= MOLECULES =============
+  function spawnMolecules(beakerSel, count = 14) {
+    const beaker = document.querySelector(beakerSel);
+    const liquid = beaker.querySelector('.liquid');
+    // clear existing
+    liquid.querySelectorAll('.molecule').forEach(m => m.remove());
+    for (let i = 0; i < count; i++) {
+      const m = document.createElement('div');
+      m.className = 'molecule';
+      const x = 8 + Math.random() * 80;
+      const y = 8 + Math.random() * 80;
+      m.style.left = x + '%';
+      m.style.top = y + '%';
+      liquid.appendChild(m);
+      animateMolecule(m, beaker.classList.contains('endo') ? 'slow' : 'fast');
+    }
+  }
+  function animateMolecule(m, speed) {
+    const baseSpeed = speed === 'slow' ? 4500 : 1200;
+    function move() {
+      const dx = (Math.random() - 0.5) * 30;
+      const dy = (Math.random() - 0.5) * 30;
+      const dur = baseSpeed + Math.random() * 800;
+      m.style.transition = `transform ${dur}ms ease-in-out`;
+      m.style.transform = `translate(${dx}px, ${dy}px)`;
+      m._timer = setTimeout(move, dur);
+    }
+    move();
+  }
+  function updateMoleculeSpeed(beakerSel, speed) {
+    const beaker = document.querySelector(beakerSel);
+    beaker.querySelectorAll('.molecule').forEach(m => {
+      clearTimeout(m._timer);
+      animateMolecule(m, speed);
+    });
+  }
+
+  // ============= ENERGY ARROWS =============
+  function buildArrows(layerId, type) {
+    const layer = document.getElementById(layerId);
+    // remove existing energy arrows (keep heat-label)
+    layer.querySelectorAll('.arrow.energy').forEach(a => a.remove());
+
+    // 6 arrows around beaker pointing inward (endo) or outward (exo)
+    const positions = [
+      { left: '50%', top: '14%', rot: 90 },     // top
+      { left: '14%', top: '40%', rot: 0 },      // left
+      { left: '86%', top: '40%', rot: 180 },    // right
+      { left: '14%', top: '70%', rot: -20 },    // lower left
+      { left: '86%', top: '70%', rot: 200 },    // lower right
+      { left: '50%', top: '85%', rot: -90 },    // bottom
+    ];
+    positions.forEach((p, i) => {
+      const a = document.createElement('div');
+      a.className = 'arrow energy';
+      a.style.left = p.left;
+      a.style.top = p.top;
+      a.style.transform = `translate(-50%,-50%) rotate(${p.rot}deg)`;
+      a.style.animationDelay = (i * 0.15) + 's';
+      a.textContent = type === 'endo' ? '➜' : '➜';
+      // For endo arrows point INTO beaker (from outside), for exo arrows point OUT
+      // We'll just rotate based on type
+      if (type === 'endo') {
+        // arrows point inward — adjust rotations to flip them
+        a.style.transform = `translate(-50%,-50%) rotate(${p.rot + 180}deg)`;
+      }
+      layer.appendChild(a);
+    });
+  }
+
+  // ============= THERMOMETER =============
+  function tweenTemp(opts) {
+    const { tempEl, fillEl, bulbEl, finalEl, dhEl, fromTemp, toTemp, fromPct, toPct, color, dh, duration = 4500, marker = '°C' } = opts;
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = fromTemp + (toTemp - fromTemp) * eased;
+      const pct = fromPct + (toPct - fromPct) * eased;
+      tempEl.textContent = cur.toFixed(1) + marker;
+      fillEl.style.height = pct + '%';
+      // color gradient based on direction
+      fillEl.style.background = color;
+      bulbEl.style.background = color;
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        finalEl.textContent = toTemp.toFixed(1) + ' °C';
+        dhEl.textContent = (dh > 0 ? '+' : '') + dh + ' kJ/mol';
+      }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // ============= RUN ENDO =============
+  function runEndo() {
+    if (state.endoRunning || state.endoDone) return;
+    state.endoRunning = true;
+    document.getElementById('btn-endo').disabled = true;
+    document.getElementById('btn-endo').textContent = '⏳ التفاعل جارٍ...';
+    document.getElementById('station-endo').classList.add('active');
+
+    spawnMolecules('#beaker-endo', 16);
+    buildArrows('arrows-endo', 'endo');
+    document.getElementById('arrows-endo').classList.add('active');
+
+    // heat icon shows surroundings cooling
+    document.getElementById('heat-endo').classList.add('surroundings-cold');
+
+    // thermometer: from 25 (50%) to 8 (16%), color blue
+    tweenTemp({
+      tempEl: document.getElementById('temp-endo'),
+      fillEl: document.getElementById('fill-endo'),
+      bulbEl: document.getElementById('bulb-endo'),
+      finalEl: document.getElementById('final-endo'),
+      dhEl: document.getElementById('dh-endo'),
+      fromTemp: 25, toTemp: 8,
+      fromPct: 50, toPct: 16,
+      color: '#3b82f6',
+      dh: +14.8,
+      duration: 4800
+    });
+
+    setTimeout(() => {
+      state.endoRunning = false;
+      state.endoDone = true;
+      document.getElementById('btn-endo').textContent = '✓ تم — ΔH موجبة';
+      showToast('❄ التفاعل امتص الحرارة من المحيط — الكأس بارد!');
+      checkBoth();
+    }, 5000);
+  }
+
+  // ============= RUN EXO =============
+  function runExo() {
+    if (state.exoRunning || state.exoDone) return;
+    state.exoRunning = true;
+    document.getElementById('btn-exo').disabled = true;
+    document.getElementById('btn-exo').textContent = '⏳ التفاعل جارٍ...';
+    document.getElementById('station-exo').classList.add('active');
+
+    spawnMolecules('#beaker-exo', 16);
+    buildArrows('arrows-exo', 'exo');
+    document.getElementById('arrows-exo').classList.add('active');
+
+    document.getElementById('heat-exo').classList.add('surroundings-hot');
+
+    // thermometer: from 25 (37.5%) to 52 (78%), color red
+    tweenTemp({
+      tempEl: document.getElementById('temp-exo'),
+      fillEl: document.getElementById('fill-exo'),
+      bulbEl: document.getElementById('bulb-exo'),
+      finalEl: document.getElementById('final-exo'),
+      dhEl: document.getElementById('dh-exo'),
+      fromTemp: 25, toTemp: 52,
+      fromPct: 37, toPct: 80,
+      color: '#ef4444',
+      dh: -44.5,
+      duration: 4800
+    });
+
+    setTimeout(() => {
+      state.exoRunning = false;
+      state.exoDone = true;
+      document.getElementById('btn-exo').textContent = '✓ تم — ΔH سالبة';
+      showToast('🔥 التفاعل أطلق الحرارة إلى المحيط — الكأس ساخن!');
+      checkBoth();
+    }, 5000);
+  }
+
+  function checkBoth() {
+    if (state.endoDone && state.exoDone) {
+      document.querySelectorAll('.dot')[1].classList.add('active');
+      document.querySelectorAll('.dot')[0].classList.remove('active');
+      document.querySelectorAll('.dot')[0].classList.add('done');
+      setTimeout(() => {
+        showToast('🎯 رائع! قارن الآن النتيجتين — لاحظ كيف كانت ΔH موجبة في الأول وسالبة في الثاني', 5000);
+      }, 1500);
+    }
+  }
+
+  // ============= RESET =============
+  function resetAll() {
+    state.endoRunning = state.exoRunning = state.endoDone = state.exoDone = false;
+    ['endo','exo'].forEach(k => {
+      document.getElementById('btn-'+k).disabled = false;
+      document.getElementById('station-'+k).classList.remove('active');
+      document.getElementById('arrows-'+k).classList.remove('active');
+      document.getElementById('heat-'+k).classList.remove('surroundings-cold','surroundings-hot');
+      document.getElementById('temp-'+k).textContent = '25.0°C';
+      document.getElementById('final-'+k).textContent = '— °C';
+      document.getElementById('dh-'+k).textContent = '— kJ/mol';
+      document.querySelectorAll('#beaker-'+k+' .molecule').forEach(m => { clearTimeout(m._timer); m.remove(); });
+      document.getElementById('fill-'+k).style.height = '50%';
+      document.getElementById('fill-'+k).style.background = '#94a3b8';
+      document.getElementById('bulb-'+k).style.background = '#94a3b8';
+    });
+    document.getElementById('btn-endo').textContent = '▶ ابدأ التفاعل الماص';
+    document.getElementById('btn-exo').textContent = '▶ ابدأ التفاعل الباعث';
+    showToast('↺ تم إعادة تهيئة المختبر');
+  }
+
+  // ============= QUIZ =============
+  const explanations = {
+    1: {
+      correct: '✓ صحيح! ذوبان NH₄Cl تفاعل ماص — الجزيئات احتاجت طاقة لتنفصل، فسحبتها من الماء ومن يد الطالب، فبردت يده.',
+      wrong: '✗ غير دقيق. ذوبان NH₄Cl تفاعل ماص (Endothermic) — يأخذ الطاقة من المحيط، ولذلك الكأس يبرد.'
+    },
+    2: {
+      correct: '✓ صحيح! إشارة ΔH السالبة تعني أن النظام فقد طاقة (أعطاها للمحيط)، أي تفاعل باعث للحرارة. النواتج أقل طاقة من المتفاعلات.',
+      wrong: '✗ راجع: ΔH سالبة = طاقة خرجت من النظام = تفاعل باعث (Exothermic). والقيمة السالبة لا تمنع التفاعل من الحدوث — بالعكس، التفاعلات الباعثة شائعة جداً.'
+    },
+    3: {
+      correct: '✓ ممتاز! ΔH = H_products − H_reactants. إذا كان المتفاعلات أعلى، فالناتج طرحاً سيكون سالباً، أي تفاعل باعث للحرارة.',
+      wrong: '✗ تذكر القاعدة: ΔH = H_products − H_reactants. متفاعلات أعلى ↑ ونواتج أقل ↓ → ΔH سالبة → تفاعل باعث.'
+    }
+  };
+
+  function answer(btn, qNum, isCorrect) {
+    if (state.answers[qNum]) return;
+    state.answers[qNum] = isCorrect;
+    const card = btn.closest('.quiz-card');
+    const opts = card.querySelectorAll('.q-opt');
+    opts.forEach(o => o.disabled = true);
+    btn.classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) {
+      // also highlight correct one
+      opts.forEach(o => {
+        if (o.getAttribute('onclick').includes('true')) o.classList.add('correct');
+      });
+    }
+    card.classList.add('answered', isCorrect ? 'correct' : 'wrong');
+    const fb = card.querySelector('.q-feedback');
+    fb.textContent = explanations[qNum][isCorrect ? 'correct' : 'wrong'];
+    fb.classList.add('show', isCorrect ? 'correct' : 'wrong');
+
+    // progress
+    const total = Object.keys(state.answers).length;
+    if (total === 3) {
+      const right = Object.values(state.answers).filter(Boolean).length;
+      document.querySelectorAll('.dot')[2].classList.add('active');
+      document.querySelectorAll('.dot')[1].classList.add('done');
+      document.querySelectorAll('.dot')[1].classList.remove('active');
+      setTimeout(() => {
+        showToast(`📊 أجبت على ${right} من 3 إجابات صحيحة. ${right === 3 ? 'ممتاز جداً!' : 'راجع الأقسام السابقة وحاول مرة أخرى'}`, 5000);
+      }, 800);
+    }
+  }
+</script>
+
+<script>
+  // ============= PRINT MODE: pre-render completed simulation states =============
+  function preparePrintView() {
+    // Endothermic completed state
+    document.getElementById('station-endo').classList.add('active');
+    document.getElementById('temp-endo').textContent = '8.0°C';
+    document.getElementById('final-endo').textContent = '8.0 °C';
+    document.getElementById('dh-endo').textContent = '+14.8 kJ/mol';
+    document.getElementById('fill-endo').style.height = '16%';
+    document.getElementById('fill-endo').style.background = '#3b82f6';
+    document.getElementById('bulb-endo').style.background = '#3b82f6';
+    document.getElementById('heat-endo').classList.add('surroundings-cold');
+    document.getElementById('arrows-endo').classList.add('active');
+
+    // Exothermic completed state
+    document.getElementById('station-exo').classList.add('active');
+    document.getElementById('temp-exo').textContent = '52.0°C';
+    document.getElementById('final-exo').textContent = '52.0 °C';
+    document.getElementById('dh-exo').textContent = '-44.5 kJ/mol';
+    document.getElementById('fill-exo').style.height = '80%';
+    document.getElementById('fill-exo').style.background = '#ef4444';
+    document.getElementById('bulb-exo').style.background = '#ef4444';
+    document.getElementById('heat-exo').classList.add('surroundings-hot');
+    document.getElementById('arrows-exo').classList.add('active');
+
+    // Build static arrows for both
+    if (typeof buildArrows === 'function') {
+      buildArrows('arrows-endo', 'endo');
+      buildArrows('arrows-exo', 'exo');
+    }
+
+    // Mark correct quiz answers visually (for the printed answer key)
+    document.querySelectorAll('.quiz-card').forEach(card => {
+      card.querySelectorAll('.q-opt').forEach(opt => {
+        const onclickAttr = opt.getAttribute('onclick') || '';
+        if (onclickAttr.includes('true')) {
+          opt.classList.add('correct-print');
+        }
+      });
+      // Show the correct-answer feedback
+      const qNum = card.getAttribute('data-q');
+      const fb = card.querySelector('.q-feedback');
+      if (fb && typeof explanations !== 'undefined' && explanations[qNum]) {
+        fb.textContent = explanations[qNum].correct;
+        fb.classList.add('show', 'correct');
+      }
+    });
+  }
+
+  // ============= AUTO PRINT =============
+  async function autoPrint() {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch (e) {}
+    preparePrintView();
+    // Give layout/painting time to settle
+    await new Promise(r => setTimeout(r, 600));
+    window.print();
+  }
+
+  if (document.readyState === 'complete') {
+    autoPrint();
+  } else {
+    window.addEventListener('load', autoPrint);
+  }
+</script>
+
+</body>
+</html>
