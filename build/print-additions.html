@@ -1,0 +1,150 @@
+
+  /* ===== PRINT STYLES ===== */
+  @media print {
+    @page {
+      size: A4;
+      margin: 1cm;
+    }
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      color-adjust: exact !important;
+    }
+    html, body {
+      background: white !important;
+    }
+    .top-bar {
+      position: static !important;
+      backdrop-filter: none !important;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    .container {
+      max-width: 100% !important;
+      padding: 12px 8px !important;
+    }
+    .toast { display: none !important; }
+    .reset-btn, .controls { display: none !important; }
+    .btn { display: none !important; }
+    .progress-dots { display: none !important; }
+
+    /* No animation in print */
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+    .liquid::before { animation: none !important; }
+
+    /* Force "active" look so the print shows the completed simulation */
+    .beaker-station.endo {
+      border-color: var(--endo) !important;
+      background: linear-gradient(180deg, var(--endo-soft) 0%, var(--bg-soft) 60%) !important;
+    }
+    .beaker-station.exo {
+      border-color: var(--exo) !important;
+      background: linear-gradient(180deg, var(--exo-soft) 0%, var(--bg-soft) 60%) !important;
+    }
+    /* Section spacing tighter for print */
+    .stage, .energy-section, .quiz-section, .compare-table, .intro {
+      box-shadow: none !important;
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-bottom: 18px !important;
+      padding: 20px 22px !important;
+    }
+    .intro { page-break-after: avoid; break-after: avoid; }
+    .metaphor { page-break-inside: avoid; break-inside: avoid; margin-bottom: 18px !important; }
+
+    .stage { page-break-before: auto; }
+    .energy-section { page-break-before: page; break-before: page; }
+    .quiz-section { page-break-before: page; break-before: page; }
+    .compare-table { page-break-before: page; break-before: page; }
+
+    /* Show all quiz feedbacks (correct answers) for student review */
+    .q-feedback { display: block !important; background: var(--accent-soft) !important; color: #064e3b !important; border-right: 3px solid var(--accent) !important; }
+    .q-opt { background: var(--bg-soft) !important; }
+    .q-opt.correct-print { background: var(--accent-soft) !important; border-color: var(--accent) !important; color: var(--accent) !important; font-weight: 700 !important; }
+
+    /* Header sticky off */
+    h1.title { font-size: 28px !important; }
+    .stage-area { height: 280px !important; }
+    .beaker { width: 150px !important; height: 200px !important; }
+    .therm-tube { height: 200px !important; }
+    .therm-marks { height: 196px !important; }
+
+    /* Avoid clipping at page break */
+    .lab-grid { page-break-inside: avoid; break-inside: avoid; }
+    .diagrams { page-break-inside: avoid; break-inside: avoid; }
+    .ct-grid { page-break-inside: avoid; break-inside: avoid; }
+    .summary-banner { page-break-inside: avoid; break-inside: avoid; }
+  }
+<!--BUILD:SPLIT-->
+<script>
+  // ============= PRINT MODE: pre-render completed simulation states =============
+  function preparePrintView() {
+    // Endothermic completed state
+    document.getElementById('station-endo').classList.add('active');
+    document.getElementById('temp-endo').textContent = '8.0°C';
+    document.getElementById('final-endo').textContent = '8.0 °C';
+    document.getElementById('dh-endo').textContent = '+14.8 kJ/mol';
+    document.getElementById('fill-endo').style.height = '16%';
+    document.getElementById('fill-endo').style.background = '#3b82f6';
+    document.getElementById('bulb-endo').style.background = '#3b82f6';
+    document.getElementById('heat-endo').classList.add('surroundings-cold');
+    document.getElementById('arrows-endo').classList.add('active');
+
+    // Exothermic completed state
+    document.getElementById('station-exo').classList.add('active');
+    document.getElementById('temp-exo').textContent = '52.0°C';
+    document.getElementById('final-exo').textContent = '52.0 °C';
+    document.getElementById('dh-exo').textContent = '-44.5 kJ/mol';
+    document.getElementById('fill-exo').style.height = '80%';
+    document.getElementById('fill-exo').style.background = '#ef4444';
+    document.getElementById('bulb-exo').style.background = '#ef4444';
+    document.getElementById('heat-exo').classList.add('surroundings-hot');
+    document.getElementById('arrows-exo').classList.add('active');
+
+    // Build static arrows for both
+    if (typeof buildArrows === 'function') {
+      buildArrows('arrows-endo', 'endo');
+      buildArrows('arrows-exo', 'exo');
+    }
+
+    // Mark correct quiz answers visually (for the printed answer key)
+    document.querySelectorAll('.quiz-card').forEach(card => {
+      card.querySelectorAll('.q-opt').forEach(opt => {
+        const onclickAttr = opt.getAttribute('onclick') || '';
+        if (onclickAttr.includes('true')) {
+          opt.classList.add('correct-print');
+        }
+      });
+      // Show the correct-answer feedback
+      const qNum = card.getAttribute('data-q');
+      const fb = card.querySelector('.q-feedback');
+      if (fb && typeof explanations !== 'undefined' && explanations[qNum]) {
+        fb.textContent = explanations[qNum].correct;
+        fb.classList.add('show', 'correct');
+      }
+    });
+  }
+
+  // ============= AUTO PRINT =============
+  async function autoPrint() {
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch (e) {}
+    preparePrintView();
+    // Give layout/painting time to settle
+    await new Promise(r => setTimeout(r, 600));
+    window.print();
+  }
+
+  if (document.readyState === 'complete') {
+    autoPrint();
+  } else {
+    window.addEventListener('load', autoPrint);
+  }
+</script>
+
