@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds "Lab Tutorial-print.html" from "Lab Tutorial.html" by splicing in the
+// Builds "Lab Tutorial-print.html" from "index.html" by splicing in the
 // print-only CSS and the print-prep <script> from build/print-additions.html.
 //
 // Usage:  node build/build-print.mjs
@@ -13,7 +13,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SOURCE = resolve(repoRoot, 'Lab Tutorial.html');
+const SOURCE = resolve(repoRoot, 'index.html');
 const ADDITIONS = resolve(repoRoot, 'build/print-additions.html');
 const OUTPUT = resolve(repoRoot, 'Lab Tutorial-print.html');
 const SPLIT = '<!--BUILD:SPLIT-->\n';
