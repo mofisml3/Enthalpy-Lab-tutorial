@@ -43,6 +43,7 @@
     position: sticky;
     top: 0;
     z-index: 100;
+    -webkit-backdrop-filter: blur(8px);
     backdrop-filter: blur(8px);
   }
   .school-tag { color: var(--accent); font-weight: 700; font-size: 14px; letter-spacing: 0.3px; }
@@ -637,6 +638,95 @@
     max-width: 400px;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== RESPONSIVE: PHONE / SMALL TABLET (<= 600px) ===== */
+  @media (max-width: 600px) {
+    .container { padding: 20px 12px 60px; }
+
+    .top-bar { padding: 10px 14px; }
+    .school-tag { font-size: 12px; }
+
+    .intro { padding: 22px 20px; border-radius: 18px; margin-bottom: 22px; }
+    h1.title { font-size: 26px; }
+    .subtitle { font-size: 14.5px; }
+    .lab-pill { font-size: 12px; padding: 5px 13px; }
+
+    .metaphor { gap: 12px; margin-bottom: 24px; }
+    .meta-card { padding: 16px 18px; border-radius: 14px; gap: 14px; }
+    .meta-icon { width: 48px; height: 48px; font-size: 24px; border-radius: 12px; }
+    .meta-text h3 { font-size: 15px; }
+    .meta-text p { font-size: 13px; }
+
+    .stage, .energy-section, .quiz-section, .compare-table {
+      padding: 22px 18px;
+      border-radius: 18px;
+      margin-bottom: 22px;
+    }
+    .stage-header {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .stage-title { font-size: 17px; }
+    .stage-title small { font-size: 12px; }
+    .reset-btn { align-self: flex-start; }
+
+    .beaker-station { padding: 18px 14px; }
+    .station-label .badge { font-size: 11px; padding: 3px 10px; }
+    .station-label h4 { font-size: 16px; }
+    .station-label .formula { font-size: 12px; }
+
+    .stage-area {
+      grid-template-columns: 52px 1fr 52px;
+      gap: 6px;
+      height: 280px;
+    }
+    .beaker-wrap { height: 230px; }
+    .beaker { width: 130px; height: 180px; }
+
+    .thermometer { width: 30px; height: 230px; }
+    .therm-tube { height: 200px; width: 14px; }
+    .therm-bulb { width: 26px; height: 26px; }
+    .therm-marks {
+      right: -22px;
+      height: 192px;
+      font-size: 8px;
+    }
+    .temp-readout { font-size: 11px; padding: 2px 6px; top: -24px; }
+
+    .heat-icon { height: 230px; }
+    .heat-icon .source { width: 42px; height: 42px; font-size: 20px; border-radius: 10px; }
+    .heat-icon .label { font-size: 9px; }
+
+    .status-row { font-size: 12.5px; }
+
+    .section-h { font-size: 17px; }
+    .section-sub { font-size: 13px; padding-right: 12px; }
+    .diagrams { gap: 14px; }
+    .diagram { padding: 14px; border-radius: 14px; }
+
+    .quiz-card { padding: 16px; border-radius: 12px; }
+    .q-text { font-size: 14px; }
+    .q-opt { font-size: 13px; padding: 10px 12px; }
+
+    /* Comparison table reflows: drop the redundant first label, full-width row headers, 2 reaction cols */
+    .ct-grid { grid-template-columns: 1fr 1fr; }
+    .ct-grid > .ct-head:first-child { display: none; }
+    .ct-grid > .ct-row-h { grid-column: 1 / -1; }
+    .ct-grid > div { font-size: 13px; padding: 12px 14px; }
+
+    .summary-banner {
+      flex-direction: column;
+      text-align: center;
+      padding: 22px 20px;
+      gap: 14px;
+    }
+    .summary-banner .icon { width: 52px; height: 52px; font-size: 26px; }
+    .summary-banner h3 { font-size: 17px; }
+    .summary-banner p { font-size: 13.5px; }
+
+    .toast { font-size: 13px; padding: 12px 18px; max-width: 92vw; }
+  }
 
   /* ===== PRINT STYLES ===== */
   @media print {
