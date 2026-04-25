@@ -234,7 +234,7 @@
   .therm-fill {
     position: absolute;
     bottom: 0; left: 0; right: 0;
-    background: var(--exo);
+    background: #94a3b8;
     transition: height 1.6s cubic-bezier(0.4,0,0.2,1), background-color 1.6s;
     height: 50%;
   }
@@ -242,7 +242,7 @@
     position: absolute;
     bottom: 0; left: 50%; transform: translateX(-50%);
     width: 32px; height: 32px;
-    background: var(--exo);
+    background: #94a3b8;
     border: 2px solid var(--ink);
     border-radius: 50%;
     transition: background-color 1.6s;
@@ -403,7 +403,7 @@
     transition: all 0.4s;
   }
   .heat-icon.surroundings-cold .source { background: #dbeafe; border-color: var(--endo); }
-  .heat-icon.surroundings-hot .source { background: #fef2c7; border-color: var(--warn); }
+  .heat-icon.surroundings-hot .source { background: #fef3c7; border-color: var(--warn); }
   .heat-icon .label {
     font-size: 10px;
     color: var(--ink-soft);
@@ -638,17 +638,6 @@
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
 
-  /* Steam/cold particles */
-  .vapor {
-    position: absolute;
-    bottom: 218px;
-    left: 50%;
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    pointer-events: none;
-    opacity: 0;
-  }
-
   /* ===== PRINT STYLES ===== */
   @media print {
     @page {
@@ -812,9 +801,9 @@
           <div class="thermometer">
             <div class="temp-readout" id="temp-endo">25°C</div>
             <div class="therm-tube">
-              <div class="therm-fill" id="fill-endo" style="height:50%; background: var(--exo);"></div>
+              <div class="therm-fill" id="fill-endo" style="height:50%; background: #94a3b8;"></div>
             </div>
-            <div class="therm-bulb" id="bulb-endo" style="background: var(--exo);"></div>
+            <div class="therm-bulb" id="bulb-endo" style="background: #94a3b8;"></div>
             <div class="therm-marks">
               <span>40°</span>
               <span>30°</span>
@@ -874,9 +863,9 @@
           <div class="thermometer">
             <div class="temp-readout" id="temp-exo">25°C</div>
             <div class="therm-tube">
-              <div class="therm-fill" id="fill-exo" style="height:50%; background: var(--exo);"></div>
+              <div class="therm-fill" id="fill-exo" style="height:50%; background: #94a3b8;"></div>
             </div>
-            <div class="therm-bulb" id="bulb-exo" style="background: var(--exo);"></div>
+            <div class="therm-bulb" id="bulb-exo" style="background: #94a3b8;"></div>
             <div class="therm-marks">
               <span>60°</span>
               <span>45°</span>
