@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>بناء نمط متكرر بالأقلام الملونة — الصف الأول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg-1: #fef9f3;
+    --bg-2: #eef2ff;
+    --card: #ffffff;
+    --ink: #1f2937;
+    --ink-soft: #6b7280;
+    --line: #e5e7eb;
+    --primary: #7c3aed;
+    --primary-soft: #ede9fe;
+    --primary-deep: #5b21b6;
+    --success: #10b981;
+    --success-soft: #d1fae5;
+    --success-deep: #047857;
+    --warn: #f59e0b;
+    --warn-soft: #fef3c7;
+    --warn-deep: #b45309;
+    --gold-1: #fbbf24;
+    --gold-2: #f59e0b;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.10);
+    --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== Layout ===== */
+  .app {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 22px;
+    background: white;
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 22px;
+  }
+  .lesson-tag {
+    background: var(--primary-soft);
+    color: var(--primary-deep);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    background: #f3f4f6;
+    color: var(--ink);
+    transition: all 0.4s;
+  }
+  .mode-badge.challenge {
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-2));
+    color: white;
+    box-shadow: 0 6px 18px rgba(251, 191, 36, 0.45);
+  }
+
+  /* ===== Screens ===== */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.45s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Welcome screen ===== */
+  .welcome-card {
+    background: white;
+    border-radius: 30px;
+    padding: 48px 32px;
+    box-shadow: var(--shadow-lg);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-card::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, var(--primary-soft), transparent 70%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .welcome-card::after {
+    content: '';
+    position: absolute;
+    bottom: -90px; left: -90px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, #fff7e6, transparent 70%);
+    opacity: 0.8;
+    pointer-events: none;
+  }
+  .welcome-card > * { position: relative; }
+  .welcome-card h1 {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--primary-deep);
+  }
+  .welcome-card p.lead {
+    font-size: 20px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+  }
+  .demo-pattern {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 24px auto 32px;
+    padding: 22px 14px;
+    background: var(--bg-1);
+    border-radius: 22px;
+    max-width: 660px;
+  }
+  .demo-pen {
+    width: 88px;
+    height: 30px;
+    opacity: 0;
+    transform: translateY(20px) rotate(-8deg);
+    animation: penPop 0.55s ease forwards;
+  }
+  @keyframes penPop {
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+
+  /* ===== Buttons ===== */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 30px;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: transform 0.18s, box-shadow 0.18s, background 0.18s, color 0.18s;
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.38);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(124, 58, 237, 0.48);
+  }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled {
+    background: #d1d5db;
+    cursor: not-allowed;
+    box-shadow: none;
+    color: #6b7280;
+  }
+  .btn.secondary {
+    background: white;
+    color: var(--ink);
+    border: 2px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn.secondary:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary-deep);
+  }
+  .btn.success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.42);
+  }
+  .btn.success:hover:not(:disabled) {
+    box-shadow: 0 10px 22px rgba(16, 185, 129, 0.5);
+  }
+  .btn.large { padding: 18px 42px; font-size: 22px; }
+  .btn .ico { font-size: 20px; }
+
+  /* ===== Build card ===== */
+  .build-card {
+    background: white;
+    border-radius: 24px;
+    padding: 26px;
+    box-shadow: var(--shadow-md);
+  }
+  .instruction-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px 20px;
+    background: var(--primary-soft);
+    border-radius: 14px;
+    margin-bottom: 22px;
+    color: var(--primary-deep);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .instruction-bar .ico { font-size: 24px; }
+  .section-label {
+    display: block;
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--ink-soft);
+  }
+  .section-label .hint-pill {
+    background: #f3f4f6;
+    color: var(--ink-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  /* ===== Pattern strip ===== */
+  .strip-wrap { margin-bottom: 22px; }
+  .strip {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 10px;
+    padding: 18px;
+    background: var(--bg-1);
+    border: 3px dashed var(--line);
+    border-radius: 22px;
+    min-height: 116px;
+    align-items: center;
+    transition: border-color 0.28s, background 0.28s, box-shadow 0.28s;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .strip.full {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .strip.correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.18);
+    animation: pulseGreen 1.4s ease;
+  }
+  .strip.wrong {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.18);
+    animation: shake 0.45s ease;
+  }
+  @keyframes pulseGreen {
+    0%,100% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.18); }
+    50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0.28); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(8px); }
+    75% { transform: translateX(-8px); }
+  }
+  .slot {
+    width: 96px;
+    height: 72px;
+    border-radius: 14px;
+    background: white;
+    border: 2px dashed #d1d5db;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.22s;
+    cursor: pointer;
+    position: relative;
+  }
+  .slot.filled {
+    border-style: solid;
+    border-color: transparent;
+    background: transparent;
+  }
+  .slot.target {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    animation: bounce 1.4s ease infinite;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .slot .pen-in-slot {
+    width: 86px;
+    height: 56px;
+    pointer-events: none;
+  }
+  .slot.filled:hover { transform: translateY(-2px) scale(1.03); }
+  .slot.filled .remove-x {
+    position: absolute;
+    top: -8px; left: -8px;
+    background: white;
+    border: 2px solid var(--warn);
+    color: var(--warn);
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .slot.filled:hover .remove-x,
+  .slot.filled:focus-visible .remove-x { opacity: 1; }
+  .slot.unit-highlight { box-shadow: 0 0 0 4px var(--warn); }
+  .slot.drop-over {
+    border-color: var(--success);
+    background: var(--success-soft);
+    transform: scale(1.05);
+  }
+
+  /* Pattern rule display */
+  .pattern-rule {
+    margin-top: 12px;
+    padding: 14px 18px;
+    background: white;
+    border: 2px solid var(--success);
+    border-radius: 14px;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: 14px;
+    font-weight: 700;
+    color: var(--success-deep);
+    flex-wrap: wrap;
+  }
+  .rule-pens {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 6px;
+  }
+  .rule-pen {
+    width: 56px; height: 22px;
+  }
+
+  /* ===== Controls ===== */
+  .controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    margin-bottom: 12px;
+  }
+
+  /* ===== Feedback ===== */
+  .feedback {
+    margin: 14px 0 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.4s;
+    border-radius: 16px;
+  }
+  .feedback.show {
+    padding: 16px 20px;
+    max-height: 240px;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .feedback.success {
+    background: var(--success-soft);
+    color: var(--success-deep);
+    border: 2px solid var(--success);
+  }
+  .feedback.hint {
+    background: var(--warn-soft);
+    color: var(--warn-deep);
+    border: 2px solid var(--warn);
+  }
+  .feedback .icon { font-size: 28px; }
+
+  /* ===== Palette ===== */
+  .palette-wrap { margin-top: 24px; }
+  .palette {
+    display: flex;
+    flex-direction: row-reverse;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 18px;
+    justify-content: center;
+  }
+  .pen-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: white;
+    border: 3px solid transparent;
+    transition: all 0.22s;
+    position: relative;
+    cursor: pointer;
+    min-width: 130px;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pen-wrap:hover:not(.disabled) { transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+  .pen-wrap.selected {
+    border-color: var(--primary);
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.32);
+    transform: translateY(-3px);
+    background: linear-gradient(180deg, #ffffff 0%, #faf5ff 100%);
+  }
+  .pen-wrap.disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+    filter: grayscale(0.5);
+  }
+  .pen-wrap.dragging { opacity: 0.55; transform: scale(0.92); }
+  .pen-svg-wrap {
+    width: 120px; height: 36px;
+    pointer-events: none;
+  }
+  .pen-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .pen-wrap.selected .pen-name { color: var(--primary-deep); }
+  .pen-badge {
+    position: absolute;
+    top: -10px; right: -10px;
+    width: 26px; height: 26px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.22s;
+    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.4);
+  }
+  .pen-wrap.selected .pen-badge { opacity: 1; transform: scale(1); }
+  .pen-deselect {
+    position: absolute;
+    top: -10px; left: -10px;
+    width: 24px; height: 24px;
+    background: white;
+    color: var(--warn);
+    border: 2px solid var(--warn);
+    border-radius: 50%;
+    font-size: 14px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.22s;
+  }
+  .pen-wrap.selected .pen-deselect { opacity: 1; transform: scale(1); }
+  .pen-action-hint {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 3px 10px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .pen-wrap.selected .pen-action-hint { opacity: 1; }
+
+  /* ===== Stars celebration ===== */
+  .stars-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    font-size: 32px;
+    animation: starFall 1.6s ease-in forwards;
+  }
+  @keyframes starFall {
+    0% { transform: translateY(-50px) rotate(0); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ===== Modal ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.28s ease; }
+  .modal {
+    background: white;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal .modal-icon {
+    font-size: 56px;
+    margin-bottom: 12px;
+    display: block;
+    animation: wiggle 1.4s ease infinite;
+  }
+  @keyframes wiggle {
+    0%,100% { transform: rotate(-6deg); }
+    50% { transform: rotate(6deg); }
+  }
+  .modal h2 {
+    font-size: 26px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+  .modal p {
+    color: var(--ink-soft);
+    margin-bottom: 24px;
+    font-size: 17px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ===== Audio control ===== */
+  .audio-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: white;
+    border: 1.5px solid var(--line);
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: all 0.2s;
+  }
+  .audio-toggle:hover { border-color: var(--primary); color: var(--primary-deep); }
+  .audio-toggle.off { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+
+  /* ===== Accessibility ===== */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+  button:focus-visible,
+  .pen-wrap:focus-visible,
+  .slot:focus-visible,
+  .pen-deselect:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 720px) {
+    .welcome-card { padding: 36px 20px; }
+    .welcome-card h1 { font-size: 28px; }
+    .welcome-card p.lead { font-size: 17px; }
+    .build-card { padding: 18px; }
+    .slot { width: 72px; height: 56px; }
+    .slot .pen-in-slot { width: 64px; height: 42px; }
+    .pen-wrap { min-width: 108px; padding: 8px; }
+    .pen-svg-wrap { width: 96px; height: 30px; }
+    .demo-pen { width: 60px; height: 22px; }
+    .btn { padding: 12px 22px; font-size: 16px; }
+    .btn.large { padding: 16px 28px; font-size: 18px; }
+    .instruction-bar { font-size: 15px; padding: 12px 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001s !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== Top bar ===== -->
+  <div class="top-bar">
+    <span class="lesson-tag">الأنماط · الصف الأول الابتدائي</span>
+    <span class="mode-badge" id="mode-badge">وضع البداية · عنصران</span>
+    <button class="audio-toggle" id="audio-toggle" aria-pressed="true" aria-label="تبديل الأصوات">
+      <span id="audio-icon">🔊</span><span id="audio-label">الصوت</span>
+    </button>
+  </div>
+
+  <!-- ===== Screen 1: Welcome ===== -->
+  <section class="screen active" id="screen-welcome" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <h1 id="welcome-title">مرحبًا! ما هو النمط؟</h1>
+      <p class="lead">رتِّب الأقلام لتُكوِّن نمطًا متكررًا!</p>
+      <div class="demo-pattern" id="demo-pattern" aria-label="مثال متحرك على نمط: أحمر، أزرق، أحمر، أزرق، أحمر، أزرق"></div>
+      <p style="margin-bottom: 26px; color: var(--ink-soft); font-size:16px;">
+        النمط هو ترتيبٌ يتكرر بنفس القاعدة. سنبني معًا نمطًا من قلمين أولًا، ثم نتحدى أنفسنا بثلاثة!
+      </p>
+      <button class="btn large" id="start-btn"><span class="ico">▶</span> ابدأ</button>
+    </div>
+  </section>
+
+  <!-- ===== Screen 2: Build ===== -->
+  <section class="screen" id="screen-build" aria-labelledby="build-title">
+    <h2 class="sr-only" id="build-title">منطقة بناء النمط</h2>
+    <div class="build-card">
+      <div class="instruction-bar" id="instruction">
+        <span class="ico" aria-hidden="true">💡</span>
+        <span id="instruction-text">اختر <strong>قلمين مختلفين</strong> من الأسفل، ثم اضغط عليهما بالتكرار لإضافتهما إلى الشريط.</span>
+      </div>
+
+      <!-- Strip -->
+      <div class="strip-wrap">
+        <span class="section-label">
+          شريط النمط
+          <span class="hint-pill">يقبل حتى ٨ أقلام</span>
+          <span class="hint-pill">يقرأ من اليمين إلى اليسار</span>
+        </span>
+        <div class="strip" id="strip" role="list" aria-label="شريط النمط"></div>
+        <div class="pattern-rule" id="pattern-rule" style="display:none">
+          <span>✓ القاعدة المكتشفة:</span>
+          <div class="rule-pens" id="rule-display"></div>
+          <span id="rule-repeat-text"></span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <button class="btn success" id="check-btn" disabled>
+          <span class="ico">✓</span> تحقق من نمطي
+        </button>
+        <button class="btn secondary" id="reset-btn">
+          <span class="ico">↻</span> ابدأ من جديد
+        </button>
+      </div>
+
+      <!-- Feedback -->
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+      <!-- Palette -->
+      <div class="palette-wrap">
+        <span class="section-label">منطقة اختيار الأقلام</span>
+        <div class="palette" id="palette" role="list" aria-label="منطقة اختيار الأقلام"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Reset confirmation modal ===== -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal" role="alertdialog" aria-labelledby="reset-title">
+    <span class="modal-icon" aria-hidden="true">🔄</span>
+    <h2 id="reset-title">إعادة الضبط؟</h2>
+    <p>سيتم مسح كل الأقلام من الشريط ومنطقة الاختيار. هل تريد المتابعة؟</p>
+    <div class="modal-actions">
+      <button class="btn" id="confirm-reset">نعم، أعد الضبط</button>
+      <button class="btn secondary" id="cancel-reset">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Challenge invitation modal ===== -->
+<div class="modal-overlay" id="challenge-modal">
+  <div class="modal" role="dialog" aria-labelledby="challenge-title">
+    <span class="modal-icon" aria-hidden="true">🌟</span>
+    <h2 id="challenge-title">جرِّب التحدي!</h2>
+    <p>أحسنت! هل أنت مستعد لتكوين نمط من <strong>ثلاثة أقلام مختلفة</strong>؟</p>
+    <div class="modal-actions">
+      <button class="btn" id="enter-challenge">نعم، أنا مستعد!</button>
+      <button class="btn secondary" id="skip-challenge">ربما لاحقًا</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Stars container ===== -->
+<div class="stars-container" id="stars" aria-hidden="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ===== Pen definitions =====
+  const PENS = {
+    red:    { key: 'red',    body: '#ef4444', shade: '#b91c1c', name: 'أحمر' },
+    blue:   { key: 'blue',   body: '#3b82f6', shade: '#1d4ed8', name: 'أزرق' },
+    green:  { key: 'green',  body: '#22c55e', shade: '#15803d', name: 'أخضر' },
+    yellow: { key: 'yellow', body: '#eab308', shade: '#a16207', name: 'أصفر' },
+    purple: { key: 'purple', body: '#a855f7', shade: '#7e22ce', name: 'بنفسجي' }
+  };
+
+  // ===== State =====
+  const STRIP_SIZE = 8;
+  const state = {
+    mode: 'basic',                              // 'basic' or 'challenge'
+    required: 2,                                // selected pens count required
+    selected: [],                               // selected pen keys
+    strip: new Array(STRIP_SIZE).fill(null),    // pen keys or null
+    hasWonBasic: false,
+    soundOn: true,
+    draggingPen: null                           // key of pen currently being dragged
+  };
+
+  // ===== SVG generator =====
+  let svgCounter = 0;
+  function penSVG(key) {
+    const c = PENS[key];
+    const id = 'g' + (++svgCounter);
+    return `
+      <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <defs>
+          <linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="${c.body}" stop-opacity="1"/>
+            <stop offset="1" stop-color="${c.shade}" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <!-- Cap (right side = back of pen in RTL view) -->
+        <rect x="160" y="14" width="28" height="32" rx="5" fill="${c.shade}"/>
+        <circle cx="186" cy="30" r="3.5" fill="#1f2937"/>
+        <!-- Body -->
+        <rect x="40" y="14" width="120" height="32" rx="6" fill="url(#${id})"/>
+        <!-- Highlight -->
+        <rect x="48" y="18" width="100" height="5" rx="2.5" fill="white" opacity="0.45"/>
+        <!-- Label band -->
+        <rect x="60" y="32" width="60" height="3" rx="1.5" fill="white" opacity="0.35"/>
+        <!-- Tip (left = writing tip) -->
+        <polygon points="14,30 40,14 40,46" fill="#1f2937"/>
+        <polygon points="22,30 40,22 40,38" fill="#9ca3af"/>
+        <circle cx="18" cy="30" r="2.5" fill="#1f2937"/>
+      </svg>
+    `;
+  }
+
+  // ===== Audio (Web Audio API) =====
+  let audioCtx = null;
+  function getAudio() {
+    if (!state.soundOn) return null;
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch (e) { audioCtx = null; }
+    }
+    return audioCtx;
+  }
+  function playTone(freq, dur = 0.1, type = 'sine', vol = 0.15) {
+    const ctx = getAudio(); if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  }
+  function sfxClick()  { playTone(660, 0.07, 'triangle', 0.10); }
+  function sfxAdd()    { playTone(880, 0.09, 'triangle', 0.12); }
+  function sfxRemove() { playTone(330, 0.10, 'sine', 0.10); }
+  function sfxSelect() { playTone(520, 0.08, 'triangle', 0.10); }
+  function sfxSuccess() {
+    playTone(523, 0.12, 'triangle', 0.14);
+    setTimeout(() => playTone(659, 0.12, 'triangle', 0.14), 110);
+    setTimeout(() => playTone(784, 0.16, 'triangle', 0.14), 240);
+    setTimeout(() => playTone(1047, 0.26, 'triangle', 0.18), 390);
+  }
+  function sfxChallengeWin() {
+    sfxSuccess();
+    setTimeout(() => playTone(1319, 0.22, 'triangle', 0.18), 700);
+    setTimeout(() => playTone(1568, 0.32, 'triangle', 0.18), 880);
+  }
+  function sfxHint() {
+    playTone(440, 0.12, 'sine', 0.12);
+    setTimeout(() => playTone(370, 0.14, 'sine', 0.12), 130);
+  }
+
+  // ===== Arabic TTS (Web Speech API) =====
+  let voicesLoaded = false;
+  function loadVoices() { voicesLoaded = true; }
+  function speak(text) {
+    if (!state.soundOn) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA';
+      u.rate = 0.85;
+      u.pitch = 1.18;
+      const voices = window.speechSynthesis.getVoices();
+      const ar = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      if (ar) u.voice = ar;
+      window.speechSynthesis.speak(u);
+    } catch (e) { /* graceful no-op */ }
+  }
+
+  // ===== Strip helpers =====
+  function firstEmptyIndex() {
+    for (let i = 0; i < STRIP_SIZE; i++) if (!state.strip[i]) return i;
+    return -1;
+  }
+  function filledCount() {
+    return state.strip.filter(s => s).length;
+  }
+
+  // ===== Rendering: palette =====
+  function renderPalette() {
+    const el = document.getElementById('palette');
+    el.innerHTML = '';
+    Object.values(PENS).forEach(p => {
+      const wrap = document.createElement('div');
+      wrap.className = 'pen-wrap';
+      wrap.dataset.pen = p.key;
+      wrap.setAttribute('role', 'button');
+      wrap.setAttribute('tabindex', '0');
+      wrap.setAttribute('draggable', 'true');
+
+      const isSelected = state.selected.includes(p.key);
+      const canSelect = state.selected.length < state.required;
+      if (isSelected) wrap.classList.add('selected');
+      if (!isSelected && !canSelect) {
+        wrap.classList.add('disabled');
+        wrap.setAttribute('aria-disabled', 'true');
+      }
+
+      wrap.setAttribute('aria-label',
+        isSelected
+          ? `قلم ${p.name}، مُحدَّد. اضغط للإضافة إلى الشريط.`
+          : (canSelect
+              ? `قلم ${p.name}. اضغط للتحديد.`
+              : `قلم ${p.name}. اخترتَ بالفعل ${state.required} أقلام.`)
+      );
+
+      wrap.innerHTML = `
+        <div class="pen-badge" aria-hidden="true">✓</div>
+        <button class="pen-deselect" data-deselect="${p.key}" aria-label="إلغاء تحديد قلم ${p.name}" tabindex="${isSelected ? '0' : '-1'}">×</button>
+        <div class="pen-svg-wrap">${penSVG(p.key)}</div>
+        <span class="pen-name">${p.name}</span>
+        <span class="pen-action-hint">اضغط لإضافة قلم</span>
+      `;
+
+      // Click / Tap
+      wrap.addEventListener('click', (e) => {
+        if (e.target.closest('.pen-deselect')) return;
+        handlePenClick(p.key);
+      });
+      wrap.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handlePenClick(p.key);
+        }
+      });
+
+      // Deselect button
+      const x = wrap.querySelector('.pen-deselect');
+      x.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deselectPen(p.key);
+      });
+
+      // Drag start (desktop)
+      wrap.addEventListener('dragstart', (e) => {
+        if (!isSelected) {
+          // If not selected and we can select, briefly select-and-drag
+          if (canSelect) selectPen(p.key, /*silent*/ true);
+          else { e.preventDefault(); return; }
+        }
+        state.draggingPen = p.key;
+        wrap.classList.add('dragging');
+        try { e.dataTransfer.setData('text/plain', p.key); } catch (_) {}
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+      wrap.addEventListener('dragend', () => {
+        state.draggingPen = null;
+        wrap.classList.remove('dragging');
+        document.querySelectorAll('.slot.drop-over').forEach(s => s.classList.remove('drop-over'));
+      });
+
+      el.appendChild(wrap);
+    });
+  }
+
+  // ===== Rendering: strip =====
+  function renderStrip() {
+    const el = document.getElementById('strip');
+    el.innerHTML = '';
+    el.classList.remove('correct', 'wrong', 'full');
+    if (filledCount() >= STRIP_SIZE) el.classList.add('full');
+
+    const target = firstEmptyIndex();
+
+    for (let i = 0; i < STRIP_SIZE; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'slot';
+      slot.dataset.index = i;
+      slot.setAttribute('role', 'listitem');
+      slot.setAttribute('tabindex', '0');
+
+      const penKey = state.strip[i];
+      if (penKey) {
+        slot.classList.add('filled');
+        slot.setAttribute('aria-label', `الخانة رقم ${i + 1}: قلم ${PENS[penKey].name}. اضغط لإزالة القلم.`);
+        const penDiv = document.createElement('div');
+        penDiv.className = 'pen-in-slot';
+        penDiv.innerHTML = penSVG(penKey);
+        slot.appendChild(penDiv);
+        const x = document.createElement('span');
+        x.className = 'remove-x';
+        x.textContent = '×';
+        x.setAttribute('aria-hidden', 'true');
+        slot.appendChild(x);
+        slot.addEventListener('click', () => removeFromStrip(i));
+        slot.addEventListener('keydown', (e) => {
+          if (['Enter', ' ', 'Delete', 'Backspace'].includes(e.key)) {
+            e.preventDefault();
+            removeFromStrip(i);
+          }
+        });
+      } else {
+        slot.setAttribute('aria-label', `خانة فارغة رقم ${i + 1}.`);
+        if (i === target && state.selected.length > 0 && filledCount() < STRIP_SIZE) {
+          slot.classList.add('target');
+        }
+        slot.addEventListener('click', () => onEmptySlotClick());
+        slot.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onEmptySlotClick();
+          }
+        });
+      }
+
+      // Drag-drop support
+      slot.addEventListener('dragover', (e) => {
+        if (!state.draggingPen) return;
+        if (penKey) return; // can't drop on filled
+        if (i !== firstEmptyIndex()) return; // must fill in order
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        slot.classList.add('drop-over');
+      });
+      slot.addEventListener('dragleave', () => slot.classList.remove('drop-over'));
+      slot.addEventListener('drop', (e) => {
+        e.preventDefault();
+        slot.classList.remove('drop-over');
+        if (!state.draggingPen) return;
+        if (penKey) return;
+        if (i !== firstEmptyIndex()) return;
+        placePenAt(state.draggingPen, i);
+      });
+
+      el.appendChild(slot);
+    }
+    updateCheckButton();
+  }
+
+  // ===== Selection actions =====
+  function selectPen(key, silent) {
+    if (state.selected.includes(key)) return;
+    if (state.selected.length >= state.required) return;
+    state.selected.push(key);
+    if (!silent) sfxSelect();
+    renderPalette();
+    renderStrip();
+  }
+  function deselectPen(key) {
+    const idx = state.selected.indexOf(key);
+    if (idx < 0) return;
+    state.selected.splice(idx, 1);
+    sfxClick();
+    clearFeedback();
+    renderPalette();
+    renderStrip();
+  }
+  function handlePenClick(key) {
+    const isSel = state.selected.includes(key);
+    if (isSel) {
+      // Place this pen in the next empty slot
+      const target = firstEmptyIndex();
+      if (target < 0) {
+        setFeedback('الشريط ممتلئ. احذف قلمًا أولًا لإضافة المزيد.', 'hint');
+        sfxHint();
+        return;
+      }
+      placePenAt(key, target);
+    } else {
+      if (state.selected.length >= state.required) {
+        setFeedback(`اخترتَ بالفعل ${state.required === 2 ? 'قلمين' : 'ثلاثة أقلام'}. ألغِ تحديد قلم لاختيار آخر (اضغط × على القلم المُحدَّد).`, 'hint');
+        sfxHint();
+        return;
+      }
+      selectPen(key);
+      clearFeedback();
+    }
+  }
+
+  // ===== Placement actions =====
+  function placePenAt(key, index) {
+    if (state.strip[index]) return;
+    state.strip[index] = key;
+    sfxAdd();
+    clearFeedback();
+    renderStrip();
+    // Voice-out the pen color on placement for accessibility
+    // Keep it light — only speak the color name
+    // speak(PENS[key].name);  // can be noisy, leave commented for stricter pacing
+    if (filledCount() === STRIP_SIZE) {
+      setFeedback('الشريط ممتلئ. اضغط «تحقق من نمطي» أو احذف قلمًا للتعديل.', 'hint');
+    }
+  }
+  function onEmptySlotClick() {
+    if (state.selected.length === 0) {
+      setFeedback('اختر قلمًا من الأسفل أولًا.', 'hint');
+      sfxHint();
+      return;
+    }
+    // If exactly one pen selected, place it. Otherwise prompt the student
+    // to click directly on the pen they want to add.
+    if (state.selected.length === 1) {
+      placePenAt(state.selected[0], firstEmptyIndex());
+    } else {
+      setFeedback('اضغط على القلم المُحدَّد الذي تريد إضافته إلى الشريط.', 'hint');
+    }
+  }
+  function removeFromStrip(i) {
+    if (!state.strip[i]) return;
+    state.strip[i] = null;
+    // Compact: shift later pens left so empty slots are at the end
+    const filled = state.strip.filter(s => s);
+    state.strip = filled.concat(new Array(STRIP_SIZE - filled.length).fill(null));
+    sfxRemove();
+    clearFeedback();
+    renderStrip();
+  }
+
+  function updateCheckButton() {
+    const filled = filledCount();
+    const min = state.required * 2;
+    const btn = document.getElementById('check-btn');
+    btn.disabled = filled < min;
+    btn.setAttribute('aria-label', filled < min
+      ? `تحقق من نمطي. يحتاج ${min} أقلام على الأقل، لديك ${filled}.`
+      : 'تحقق من نمطي');
+  }
+
+  // ===== Feedback display =====
+  function setFeedback(text, kind) {
+    const fb = document.getElementById('feedback');
+    fb.innerHTML = '';
+    fb.className = 'feedback show ' + kind;
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    icon.textContent = kind === 'success' ? '⭐' : '💡';
+    const span = document.createElement('span');
+    span.textContent = text;
+    fb.appendChild(icon);
+    fb.appendChild(span);
+  }
+  function clearFeedback() {
+    const fb = document.getElementById('feedback');
+    fb.className = 'feedback';
+    fb.innerHTML = '';
+    document.getElementById('pattern-rule').style.display = 'none';
+  }
+
+  // ===== Pattern detection algorithm =====
+  // Extracts the smallest valid repeating unit and verifies it repeats >= 2 times
+  // across the entire filled portion of the strip.
+  function detectPattern(strip, requiredUnitLen) {
+    const cleaned = strip.filter(s => s);
+    if (cleaned.length < requiredUnitLen * 2) {
+      return { valid: false, reason: 'too-short' };
+    }
+
+    const unit = cleaned.slice(0, requiredUnitLen);
+    const uniqueInUnit = new Set(unit).size;
+    if (uniqueInUnit < 2) {
+      return { valid: false, reason: 'no-variety', unit };
+    }
+
+    // For challenge mode, ensure pattern can't be reduced to a 2-element unit
+    if (requiredUnitLen === 3) {
+      const u2 = cleaned.slice(0, 2);
+      let isShorter = cleaned.length >= 4;
+      for (let i = 0; i < cleaned.length; i++) {
+        if (cleaned[i] !== u2[i % 2]) { isShorter = false; break; }
+      }
+      if (isShorter) {
+        return { valid: false, reason: 'too-short-unit', unit: u2 };
+      }
+    }
+
+    // Verify the unit repeats consistently across all filled slots
+    let ok = true;
+    for (let i = 0; i < cleaned.length; i++) {
+      if (cleaned[i] !== unit[i % requiredUnitLen]) { ok = false; break; }
+    }
+    if (!ok) return { valid: false, reason: 'broken' };
+
+    // Need at least 2 full repetitions
+    const repeats = Math.floor(cleaned.length / requiredUnitLen);
+    if (repeats < 2) {
+      return { valid: false, reason: 'too-short' };
+    }
+
+    return { valid: true, unit, repeats };
+  }
+
+  function describePattern(unit) {
+    return unit.map(k => PENS[k].name).join('، ');
+  }
+
+  // ===== Check button handler =====
+  function onCheck() {
+    const stripEl = document.getElementById('strip');
+    const result = detectPattern(state.strip, state.required);
+
+    if (result.valid) {
+      stripEl.classList.add('correct');
+      const ruleDesc = describePattern(result.unit);
+      const fullSpoken = Array(result.repeats).fill(ruleDesc).join('، ');
+      const msg = state.mode === 'challenge'
+        ? `رائع! أنت بطل الأنماط! القاعدة: ${ruleDesc}.`
+        : `أحسنت! لقد كوَّنت نمطًا صحيحًا. القاعدة: ${ruleDesc}.`;
+      setFeedback(msg, 'success');
+      showRule(result.unit, result.repeats);
+      if (state.mode === 'challenge') sfxChallengeWin(); else sfxSuccess();
+      showStars(state.mode === 'challenge' ? 22 : 12);
+      speak(state.mode === 'challenge'
+        ? `أنت بطل الأنماط! النمط: ${fullSpoken}.`
+        : `أحسنت! النمط: ${fullSpoken}.`);
+
+      if (state.mode === 'basic' && !state.hasWonBasic) {
+        state.hasWonBasic = true;
+        setTimeout(showChallengeModal, 1700);
+      }
+    } else {
+      stripEl.classList.add('wrong');
+      let hint = 'حاول مرة أخرى! رتِّب الأقلام بنفس الترتيب أكثر من مرة.';
+      if (result.reason === 'too-short') {
+        hint = `أضف المزيد من الأقلام! يجب أن يتكرر الترتيب ${state.required === 2 ? 'الثنائي' : 'الثلاثي'} مرتين على الأقل.`;
+      } else if (result.reason === 'too-short-unit') {
+        hint = 'هذا نمط ثنائي وليس ثلاثيًا. غيِّر ترتيب الأقلام لتُدخل اللون الثالث في القاعدة.';
+      } else if (result.reason === 'no-variety') {
+        hint = 'استخدم ألوانًا مختلفة في النمط، لا تكرر نفس اللون فقط.';
+      } else if (result.reason === 'broken') {
+        hint = 'تأكد أن الترتيب يتكرر بنفس الشكل من البداية إلى النهاية.';
+      }
+      setFeedback(hint, 'hint');
+      sfxHint();
+      speak(hint);
+      highlightFirstUnit();
+    }
+  }
+
+  function showRule(unit, repeats) {
+    const wrap = document.getElementById('pattern-rule');
+    const display = document.getElementById('rule-display');
+    const repeatText = document.getElementById('rule-repeat-text');
+    display.innerHTML = '';
+    unit.forEach(k => {
+      const div = document.createElement('div');
+      div.className = 'rule-pen';
+      div.innerHTML = penSVG(k);
+      display.appendChild(div);
+    });
+    repeatText.textContent = `(تتكرر ${repeats} مرات)`;
+    wrap.style.display = 'flex';
+  }
+
+  function highlightFirstUnit() {
+    const slots = document.querySelectorAll('#strip .slot');
+    // In RTL layout, the first slot (index 0) is visually rightmost — the start of the pattern
+    for (let i = 0; i < state.required && i < slots.length; i++) {
+      const s = slots[i];
+      s.classList.add('unit-highlight');
+      setTimeout(() => s.classList.remove('unit-highlight'), 2400);
+    }
+  }
+
+  // ===== Stars celebration =====
+  function showStars(count) {
+    const container = document.getElementById('stars');
+    const symbols = ['⭐', '✨', '🌟', '💫', '🎉'];
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.textContent = symbols[i % symbols.length];
+      s.style.left = (Math.random() * 92 + 4) + '%';
+      s.style.animationDelay = (Math.random() * 0.7) + 's';
+      s.style.animationDuration = (1.2 + Math.random() * 0.8) + 's';
+      s.style.fontSize = (24 + Math.random() * 24) + 'px';
+      container.appendChild(s);
+      setTimeout(() => s.remove(), 2800);
+    }
+  }
+
+  // ===== Reset =====
+  function doReset() {
+    state.selected = [];
+    state.strip = new Array(STRIP_SIZE).fill(null);
+    clearFeedback();
+    renderPalette();
+    renderStrip();
+  }
+  function askReset() {
+    if (filledCount() === 0 && state.selected.length === 0) {
+      return; // nothing to reset, no need for confirmation
+    }
+    document.getElementById('reset-modal').classList.add('show');
+  }
+
+  // ===== Challenge =====
+  function showChallengeModal() {
+    document.getElementById('challenge-modal').classList.add('show');
+  }
+  function enterChallenge() {
+    document.getElementById('challenge-modal').classList.remove('show');
+    state.mode = 'challenge';
+    state.required = 3;
+    doReset();
+    const badge = document.getElementById('mode-badge');
+    badge.textContent = '🌟 وضع التحدي · ثلاثة عناصر';
+    badge.classList.add('challenge');
+    document.getElementById('instruction-text').innerHTML =
+      'وضع التحدي! اختر <strong>ثلاثة أقلام مختلفة</strong> ثم كرِّر ترتيبها على الشريط.';
+    speak('وضع التحدي! اختر ثلاثة أقلام مختلفة وكرِّر ترتيبها على الشريط.');
+  }
+
+  // ===== Demo animation =====
+  function buildDemo() {
+    const el = document.getElementById('demo-pattern');
+    el.innerHTML = '';
+    const seq = ['red', 'blue', 'red', 'blue', 'red', 'blue'];
+    seq.forEach((k, i) => {
+      const div = document.createElement('div');
+      div.className = 'demo-pen';
+      div.style.animationDelay = (0.22 * i) + 's';
+      div.innerHTML = penSVG(k);
+      el.appendChild(div);
+    });
+  }
+
+  // ===== Sound toggle =====
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    const btn = document.getElementById('audio-toggle');
+    btn.classList.toggle('off', !state.soundOn);
+    btn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
+    document.getElementById('audio-icon').textContent = state.soundOn ? '🔊' : '🔇';
+    document.getElementById('audio-label').textContent = state.soundOn ? 'الصوت' : 'الصوت معطّل';
+    if (!state.soundOn && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  }
+
+  // ===== Init =====
+  function init() {
+    buildDemo();
+    renderPalette();
+    renderStrip();
+
+    document.getElementById('start-btn').addEventListener('click', () => {
+      document.getElementById('screen-welcome').classList.remove('active');
+      document.getElementById('screen-build').classList.add('active');
+      speak('اختر قلمين مختلفين من الأسفل، ثم اضغط عليهما بالتكرار لإضافتهما إلى الشريط.');
+    });
+    document.getElementById('check-btn').addEventListener('click', onCheck);
+    document.getElementById('reset-btn').addEventListener('click', askReset);
+    document.getElementById('confirm-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('show');
+      doReset();
+    });
+    document.getElementById('cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('show');
+    });
+    document.getElementById('enter-challenge').addEventListener('click', enterChallenge);
+    document.getElementById('skip-challenge').addEventListener('click', () => {
+      document.getElementById('challenge-modal').classList.remove('show');
+    });
+    document.getElementById('audio-toggle').addEventListener('click', toggleSound);
+
+    // Pre-load voices
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      // Trigger voice list load
+      window.speechSynthesis.getVoices();
+    }
+
+    // Resume audio context on first interaction (browser autoplay policy)
+    const resumeAudio = () => {
+      const ctx = getAudio();
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+    };
+    document.body.addEventListener('click', resumeAudio, { once: true });
+    document.body.addEventListener('touchstart', resumeAudio, { once: true, passive: true });
+
+    // Close modals on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.getElementById('reset-modal').classList.remove('show');
+        document.getElementById('challenge-modal').classList.remove('show');
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
